@@ -12,7 +12,8 @@
         bbtest --pipe                      raw RGBA frames in on stdin, out on stdout
         bbtest --shaders DIR               every assembled fragment shader, as the plugin compiles it
         bbtest --trace N                   N frames of what the CPU decided, one line each (demo/tools/check_port.mjs)
-        bbtest --offline                   the checks that need no GL context (CI)
+        bbtest --offline                   the checks that need no GL context (CI), --diag first
+        bbtest --film N --repeat 3         every frame drawn 3 times at one host time, as Resolume does
         bbtest --all                       every check
 
     `--set "Name=Value"` sets a control by name (an option by its element's
@@ -28,6 +29,7 @@
 
 #include "Bluebook.h"
 #include "Controls.h"
+#include "Diag.h"
 #include "Font.h"
 #include "Shaders.h"
 
@@ -50,6 +52,7 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <sys/stat.h>
 #include <unistd.h>
 #include <vector>
 
@@ -568,6 +571,9 @@ struct Rig
 	int frame  = 0;
 	double fps = 60.0;
 	double bpm = 0.0;///< 0: no beat sent
+	/// Draws of each frame, every one at the same host time: Resolume draws an
+	/// instant once for the output and again for the preview and thumbnails.
+	int repeat = 1;
 	/// Runs before each frame with its number: a moving card, a cue sheet.
 	std::function< void( int ) > beforeFrame;
 
@@ -658,19 +664,22 @@ struct Rig
 		{
 			if( beforeFrame )
 				beforeFrame( frame );
-			plugin.SetTime( Seconds( frame ) );
-			if( bpm > 0.0 )
-				plugin.SetBeatInfo( static_cast< float >( bpm ), static_cast< float >( std::fmod( Seconds( frame ) * bpm / 240.0, 1.0 ) ) );
-			++frame;
-			glBindFramebuffer( GL_FRAMEBUFFER, outputFBO );
-			glViewport( 0, 0, width, height );
-			glClearColor( 0.0f, 0.0f, 0.0f, 0.0f );
-			glClear( GL_COLOR_BUFFER_BIT );
-			if( plugin.ProcessOpenGL( &process ) != FF_SUCCESS )
+			for( int draw = 0; draw < std::max( 1, repeat ); ++draw )
 			{
-				std::fprintf( stderr, "ProcessOpenGL failed\n" );
-				return false;
+				plugin.SetTime( Seconds( frame ) );
+				if( bpm > 0.0 )
+					plugin.SetBeatInfo( static_cast< float >( bpm ), static_cast< float >( std::fmod( Seconds( frame ) * bpm / 240.0, 1.0 ) ) );
+				glBindFramebuffer( GL_FRAMEBUFFER, outputFBO );
+				glViewport( 0, 0, width, height );
+				glClearColor( 0.0f, 0.0f, 0.0f, 0.0f );
+				glClear( GL_COLOR_BUFFER_BIT );
+				if( plugin.ProcessOpenGL( &process ) != FF_SUCCESS )
+				{
+					std::fprintf( stderr, "ProcessOpenGL failed\n" );
+					return false;
+				}
 			}
+			++frame;
 		}
 		return true;
 	}
@@ -815,6 +824,7 @@ struct Request
 	std::string script;
 	int hooks = 0;
 	bool alpha = false;
+	int repeat = 1;///< --repeat N: every frame drawn N times at one host time
 };
 
 /// Builds the rig a request describes, with its picture and its cues.
@@ -822,6 +832,7 @@ bool prepare( Rig& rig, const Request& request, std::map< unsigned int, Cue >& c
 {
 	rig.fps = request.fps;
 	rig.bpm = request.bpm;
+	rig.repeat = request.repeat;
 	animated = request.in.empty() && !request.still;
 	if( !request.in.empty() )
 	{
@@ -1139,6 +1150,8 @@ int main( int argc, char** argv )
 			request.bpm = std::atof( argv[ ++i ] );
 		else if( argument == "--script" && hasNext )
 			request.script = argv[ ++i ];
+		else if( argument == "--repeat" && hasNext )
+			request.repeat = std::max( 1, std::atoi( argv[ ++i ] ) );
 		else if( argument == "--hooks" && hasNext )
 			request.hooks = std::atoi( argv[ ++i ] );
 		else if( argument == "--still" )
@@ -1191,7 +1204,7 @@ int main( int argc, char** argv )
 	//The parameters and the offline checks need no GL, and are answered
 	//before asking for a context: CI runs them on a runner that may have none.
 	const auto noGL = []( const std::string& flag ) {
-		return flag == "--offline" || flag == "--names" || flag == "--mappings" || flag == "--layout";
+		return flag == "--offline" || flag == "--names" || flag == "--mappings" || flag == "--layout" || flag == "--diag";
 	};
 	if( list )
 		return runList();

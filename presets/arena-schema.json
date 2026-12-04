@@ -1,0 +1,389 @@
+{
+  "SW Bluebook": {
+    "uid": "BK01",
+    "kind": "effect",
+    "harvested_from": "Arena 7.29.0",
+    "params": [
+      {
+        "name": "Opacity",
+        "type": "kept"
+      },
+      {
+        "name": "Stutter",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Step On",
+        "type": "choice",
+        "options": [
+          "Rate",
+          "Beat",
+          "1/2 Beat",
+          "1/4 Beat",
+          "Bar"
+        ],
+        "default": "Rate",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Step Rate",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.61138516664505
+      },
+      {
+        "name": "Dissolve",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.3499999940395355
+      },
+      {
+        "name": "Weave",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.30000001192092896
+      },
+      {
+        "name": "Trail",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Enlarge",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Enlarge Run",
+        "type": "choice",
+        "options": [
+          "Manual",
+          "Cycle"
+        ],
+        "default": "Manual",
+        "values": [
+          0.0,
+          1.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Magnify",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.6037593483924866
+      },
+      {
+        "name": "Generations",
+        "type": "range",
+        "min": 1.0,
+        "max": 8.0,
+        "default": 4.0
+      },
+      {
+        "name": "Enlarge X",
+        "type": "kept"
+      },
+      {
+        "name": "Enlarge Y",
+        "type": "kept"
+      },
+      {
+        "name": "Stretch",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Stretch Width",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.44999998807907104
+      },
+      {
+        "name": "Writhe",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.30000001192092896
+      },
+      {
+        "name": "Stretch X",
+        "type": "kept"
+      },
+      {
+        "name": "Stretch Y",
+        "type": "kept"
+      },
+      {
+        "name": "Aura",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Aura Size",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5747717022895813
+      },
+      {
+        "name": "Aura Key",
+        "type": "choice",
+        "options": [
+          "Bright",
+          "Dark",
+          "Alpha"
+        ],
+        "default": "Bright",
+        "values": [
+          0.0,
+          1.0,
+          2.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Aura Threshold",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Aura Colour",
+        "type": "choice",
+        "options": [
+          "Blue",
+          "White",
+          "Green",
+          "Red",
+          "Violet"
+        ],
+        "default": "Blue",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Corona",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Silhouette",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Torch",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Torch Size",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.569058895111084
+      },
+      {
+        "name": "Torch Sweep",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Torch Angle",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Torch X",
+        "type": "kept"
+      },
+      {
+        "name": "Torch Y",
+        "type": "kept"
+      },
+      {
+        "name": "Tint",
+        "type": "choice",
+        "options": [
+          "Teal",
+          "Green",
+          "Blue",
+          "Amber",
+          "Silver",
+          "Natural"
+        ],
+        "default": "Teal",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Tint Amount",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.8500000238418579
+      },
+      {
+        "name": "Contrast",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Grain",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.3499999940395355
+      },
+      {
+        "name": "Grain Size",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.3499999940395355
+      },
+      {
+        "name": "Flicker",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.30000001192092896
+      },
+      {
+        "name": "Vignette",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Caption Show",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Caption Style",
+        "type": "choice",
+        "options": [
+          "Title",
+          "Legend"
+        ],
+        "default": "Title",
+        "values": [
+          0.0,
+          1.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Caption Size",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.4771212637424469
+      },
+      {
+        "name": "Caption Spacing",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.4000000059604645
+      },
+      {
+        "name": "Caption Glow",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Caption Y",
+        "type": "kept"
+      },
+      {
+        "name": "Freeze Hold",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.44999998807907104
+      },
+      {
+        "name": "Freeze Fade",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.20000000298023224
+      },
+      {
+        "name": "Freeze Flash",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.6000000238418579
+      },
+      {
+        "name": "Freeze Push",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.30000001192092896
+      },
+      {
+        "name": "Mix",
+        "type": "kept"
+      }
+    ]
+  }
+}

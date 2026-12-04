@@ -1,5 +1,7 @@
 #include "Bluebook.h"
 
+#include "ArenaPresets.h"
+
 #include "Diag.h"
 #include "Font.h"
 #include "GLState.h"
@@ -139,6 +141,18 @@ static_assert( PT_COUNT - PT_ABOUT_FIRST == stoatworks::about::kParamCount,
                "the About run no longer matches StoatworksAbout.h" );
 
 //---------------------------------------------------------------------------
+namespace
+{
+// The preset installer logs once, from the first constructor in Resolume, which
+// can come before InitGL has opened the log: open it here (idempotent, and
+// mkdir(2) rather than a shell) rather than lose the line.
+void presetLog( const std::string& message )
+{
+	bluebook::diag::init();
+	bluebook::diag::info( message );
+}
+} // namespace
+
 BluebookPlugin::BluebookPlugin()
 {
 	SetMinInputs( 1 );
@@ -189,11 +203,18 @@ BluebookPlugin::BluebookPlugin()
 	}
 	for( FFUInt32 i = PT_ABOUT_FIRST; i < PT_COUNT; ++i )
 		SetParamGroup( i, "About" );
+
+	// Resolume's own preset menu: write the bundled presets into its preset
+	// folder before Arena reads it. Once per process; nothing outside Resolume.
+	stoatworks::arena_presets::installBundled( &presetLog );
 }
 
 //---------------------------------------------------------------------------
 FFResult BluebookPlugin::InitGL( const FFGLViewportStruct* vp )
 {
+	//Compiling the shaders, building the quad and uploading the atlas all
+	//bind things; the host's are put back however this returns.
+	const HostGLState hostState;
 	diag::init();
 	diag::info( std::string( "GL vendor=" ) + glStringOrUnknown( GL_VENDOR ) + " renderer=" + glStringOrUnknown( GL_RENDERER )
 	            + " version=" + glStringOrUnknown( GL_VERSION ) );
@@ -220,13 +241,12 @@ FFResult BluebookPlugin::InitGL( const FFGLViewportStruct* vp )
 		return FF_FAIL;
 	}
 
-	//The caption's typeface. Bound and unbound by hand: nothing is bound yet,
-	//and this must leave nothing.
+	//The caption's typeface, its rows packed (HostGLState puts the host's
+	//alignment and the texture on this unit back).
 	glGenTextures( 1, &atlasTexture );
 	glBindTexture( GL_TEXTURE_2D, atlasTexture );
 	glPixelStorei( GL_UNPACK_ALIGNMENT, 1 );
 	glTexImage2D( GL_TEXTURE_2D, 0, GL_R8, font::kAtlasWidth, font::kAtlasHeight, 0, GL_RED, GL_UNSIGNED_BYTE, font::kAtlas );
-	glPixelStorei( GL_UNPACK_ALIGNMENT, 4 );
 	glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR );
 	glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR );
 	glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE );
@@ -458,10 +478,9 @@ FFResult BluebookPlugin::ProcessOpenGL( ProcessOpenGLStruct* pgl )
 	if( width <= 0 || height <= 0 )
 		return FF_FAIL;
 
-	//The host's viewport and blend state, put back however this returns.
-	ScopedGLState restore;
-	const GLint* hostViewport = restore.saved.viewport;
-	glDisable( GL_BLEND );
+	//Everything of the host's the passes touch, put back however this returns.
+	const HostGLState hostState;
+	const GLint* hostViewport = hostState.viewport;
 
 	//---------------------------------------------------------------------
 	// Time and the beat.
@@ -792,7 +811,7 @@ FFResult BluebookPlugin::ProcessOpenGL( ProcessOpenGLStruct* pgl )
 	//---------------------------------------------------------------------
 	// 4. The composite, into the host's framebuffer and viewport.
 	//---------------------------------------------------------------------
-	glBindFramebuffer( GL_FRAMEBUFFER, pgl->HostFBO );
+	glBindFramebuffer( GL_DRAW_FRAMEBUFFER, pgl->HostFBO );
 	glViewport( hostViewport[ 0 ], hostViewport[ 1 ], hostViewport[ 2 ], hostViewport[ 3 ] );
 	{
 		FFGLShader& shader = program( shaders::Pass::Composite );
@@ -866,6 +885,7 @@ FFResult BluebookPlugin::ProcessOpenGL( ProcessOpenGLStruct* pgl )
 //---------------------------------------------------------------------------
 FFResult BluebookPlugin::DeInitGL()
 {
+	const HostGLState hostState;
 	for( FFGLShader& shader : programs )
 		shader.FreeGLResources();
 	quad.Release();

@@ -7,6 +7,8 @@
 
 #if defined( _WIN32 )
 	#include <windows.h>
+#else
+	#include <sys/stat.h>
 #endif
 
 namespace bluebook::diag
@@ -67,8 +69,14 @@ void createDirectories( const std::string& path )
 	}
 	CreateDirectoryA( path.c_str(), nullptr );
 #else
-	std::string command = "mkdir -p '" + path + "'";
-	(void)std::system( command.c_str() );
+	//mkdir(2) a component at a time. Never a shell: `mkdir -p` through
+	//std::system cost 3-8 ms (a fork and an exec inside the host) and broke
+	//on a quote in the path. A component that already exists fails with
+	//EEXIST (or EACCES, under a folder we may not write): carry on either
+	//way, and if the last one is not there the log simply does not open.
+	for( size_t i = 1; i <= path.size(); ++i )
+		if( i == path.size() || path[ i ] == '/' )
+			(void)mkdir( path.substr( 0, i ).c_str(), 0755 );
 #endif
 }
 

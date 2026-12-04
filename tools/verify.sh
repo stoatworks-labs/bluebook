@@ -148,7 +148,7 @@ fi
 step "Checks (this Mac's GPU, 640x360 and 320x180)"
 #---------------------------------------------------------------------------
 # Every claim the README makes, in the order the README makes them.
-CHECKS="identity print beat weave trail enlarge grain stretch aura torch grade lettering freeze resize transparency state"
+CHECKS="identity print beat weave trail enlarge grain stretch aura torch grade lettering freeze resize transparency state glstate"
 for check in $CHECKS; do
 	if out=$( "$BBTEST" --$check 2>&1 ); then
 		printf '   ok   bbtest --%s: %s checks\n' "$check" "$( printf '%s\n' "$out" | grep -c '^  ok' )"
@@ -157,6 +157,26 @@ for check in $CHECKS; do
 		fail "bbtest --$check"
 	fi
 done
+
+#---------------------------------------------------------------------------
+step "Repeat draws (this Mac's GPU)"
+#---------------------------------------------------------------------------
+# Resolume draws each instant two or more times (output, preview, thumbnails)
+# with SetTime repeating the same time. Nothing may advance on a repeat: the
+# same frames drawn once and drawn three times must be the same bytes, with
+# everything that moves on (the prints on the beat, the smear, Enlarge's
+# cycle, the torch's sweep, the writhe, the caption's catalogue number, the
+# freeze and its hold) switched on. The GPU only: Apple's software renderer
+# differs in the last bits from one context history to another.
+rep1=$( mktemp ); rep3=$( mktemp )
+repeat_args=( --film 150 --size 160x90 --set "Step On=Beat" --set Trail=0.6 --set "Enlarge Run=Cycle" --set Aura=0.6
+              --set Torch=0.7 --set "Torch Sweep=0.6" --set Stretch=0.4 --set Writhe=1 --set "Caption Show=0.8"
+              --set "Caption Style=Legend" --set "Freeze Hold=0.1" --at 40 Freeze=1 --at 100 Freeze=1 )
+"$BBTEST" "${repeat_args[@]}" > "$rep1" || fail "bbtest --film for the repeat check"
+"$BBTEST" "${repeat_args[@]}" --repeat 3 > "$rep3" || fail "bbtest --film --repeat 3"
+cmp -s "$rep1" "$rep3" || fail "drawing every frame three times at one host time changed the picture: $BBTEST ${repeat_args[*]} --repeat 3"
+rm -f "$rep1" "$rep3"
+echo "ok   150 frames, everything that moves on: drawn once and three times an instant, the same bytes"
 
 #---------------------------------------------------------------------------
 step "Software renderer (at 320x180)"
@@ -249,6 +269,22 @@ step "Dead controls"
 #---------------------------------------------------------------------------
 # The only thing that catches a uniform whose name does not match the C++.
 python3 tools/sweep.py --build "$BUILD" || fail "a dead control"
+
+#---------------------------------------------------------------------------
+# Arena presets: the XML compiled into the plugin (presets/arena/**.xml) must be
+# what presets/arena.json says, built by the fleet kit in
+# stoatworks-backend/resolume-presets. The kit lives outside this repo, so a
+# machine without the backend checkout skips the check.
+#---------------------------------------------------------------------------
+step "Arena presets"
+KIT="${ARENA_PRESETS_KIT:-$HOME/Projects/infrastructure/stoatworks-backend/resolume-presets/arena_presets.py}"
+if [[ ! -f "$KIT" ]]; then
+	printf '   skipped: no kit at %s -- presets/arena/**.xml is UNCHECKED\n' "$KIT"
+elif python3 "$KIT" build . --check >/dev/null 2>&1; then
+	printf '   ok   presets/arena/**.xml agrees with presets/arena.json\n'
+else
+	fail "presets/arena/**.xml is stale: run $KIT build ."
+fi
 
 #---------------------------------------------------------------------------
 step "Cost"

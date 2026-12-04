@@ -27,7 +27,8 @@
 namespace bluebook::diag
 {
 
-/// Open the log file and record the plugin build, once per process.
+/// Make the log folder and record the plugin build, once per process. Called
+/// from InitGL, never from the constructor, which must touch no disk.
 void init();
 
 void info( const std::string& message );

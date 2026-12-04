@@ -389,7 +389,9 @@ void main()
 	vec2 P   = vec2( uv.x * Aspect, uv.y );
 
 	//The subject, at full size, for Silhouette and so the aura falls round it.
-	float subject = ( Silhouette > 0.0 || AuraGain > 0.0 ) ? subjectOf( c, a ) : 0.0;
+	//Weighted by alpha as the mask is: clear is nobody's subject, and its
+	//colour reads as black, which the Dark key would otherwise take for one.
+	float subject = ( Silhouette > 0.0 || AuraGain > 0.0 ) ? subjectOf( c, a ) * a : 0.0;
 	c *= 1.0 - Silhouette * subject;
 
 	//Contrast: towards smoothstep, which crushes both ends. Then the tint: a

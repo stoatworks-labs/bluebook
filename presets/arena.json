@@ -1,0 +1,158 @@
+{
+  "SW Bluebook": {
+    "kind": "effect",
+    "uid": "BK01",
+    "keep": [
+      "Enlarge X",
+      "Enlarge Y",
+      "Stretch X",
+      "Stretch Y",
+      "Torch X",
+      "Torch Y",
+      "Caption Y",
+      "Mix",
+      "Opacity"
+    ],
+    "presets": [
+      {
+        "name": "Case File",
+        "params": {
+          "Stutter": 1.0,
+          "Step On": "Rate",
+          "Step Rate": 0.611,
+          "Dissolve": 0.35,
+          "Weave": 0.3,
+          "Trail": 0.0,
+          "Aura": 0.55,
+          "Aura Size": 0.575,
+          "Aura Key": "Bright",
+          "Aura Threshold": 0.5,
+          "Aura Colour": "Blue",
+          "Corona": 0.7,
+          "Silhouette": 0.0,
+          "Tint": "Teal",
+          "Tint Amount": 0.85,
+          "Contrast": 0.5,
+          "Grain": 0.35,
+          "Grain Size": 0.35,
+          "Flicker": 0.3,
+          "Vignette": 0.5,
+          "Caption Show": 1.0,
+          "Caption Style": "Title",
+          "Caption Glow": 0.5
+        }
+      },
+      {
+        "name": "Photo Enlargement",
+        "params": {
+          "Stutter": 1.0,
+          "Step On": "Rate",
+          "Step Rate": 0.204,
+          "Dissolve": 0.2,
+          "Enlarge": 1.0,
+          "Enlarge Run": "Cycle",
+          "Generations": 4.0,
+          "Magnify": 0.75,
+          "Tint": "Silver",
+          "Tint Amount": 0.9,
+          "Contrast": 0.6,
+          "Grain": 0.6,
+          "Grain Size": 0.35,
+          "Flicker": 0.3,
+          "Vignette": 0.5,
+          "Caption Show": 1.0,
+          "Caption Style": "Legend"
+        }
+      },
+      {
+        "name": "Silent Scream",
+        "params": {
+          "Stretch": 0.6,
+          "Stretch Width": 0.45,
+          "Writhe": 0.7,
+          "Stutter": 1.0,
+          "Step On": "Rate",
+          "Step Rate": 0.731,
+          "Dissolve": 0.2,
+          "Trail": 0.4,
+          "Tint": "Teal",
+          "Tint Amount": 0.85,
+          "Contrast": 0.6,
+          "Grain": 0.4,
+          "Flicker": 0.5,
+          "Vignette": 0.6
+        }
+      },
+      {
+        "name": "Torch Search",
+        "params": {
+          "Torch": 0.85,
+          "Torch Size": 0.569,
+          "Torch Sweep": 0.4,
+          "Torch Angle": 0.08,
+          "Aura": 0.0,
+          "Tint": "Blue",
+          "Tint Amount": 0.85,
+          "Contrast": 0.6,
+          "Grain": 0.45,
+          "Flicker": 0.4,
+          "Vignette": 0.7
+        }
+      },
+      {
+        "name": "Glowing Hand",
+        "params": {
+          "Aura": 0.8,
+          "Aura Size": 0.65,
+          "Aura Key": "Bright",
+          "Aura Threshold": 0.6,
+          "Aura Colour": "Blue",
+          "Corona": 0.9,
+          "Silhouette": 0.0,
+          "Stutter": 1.0,
+          "Trail": 0.3,
+          "Tint": "Teal",
+          "Tint Amount": 0.85
+        }
+      },
+      {
+        "name": "Silhouette",
+        "params": {
+          "Aura": 0.7,
+          "Aura Size": 0.65,
+          "Aura Key": "Bright",
+          "Aura Threshold": 0.6,
+          "Aura Colour": "White",
+          "Corona": 0.6,
+          "Silhouette": 1.0,
+          "Stutter": 1.0,
+          "Trail": 0.3,
+          "Tint": "Teal",
+          "Tint Amount": 0.85
+        }
+      },
+      {
+        "name": "Freeze-Frame Hit",
+        "params": {
+          "Stutter": 0.0,
+          "Weave": 0.0,
+          "Trail": 0.0,
+          "Enlarge": 0.0,
+          "Stretch": 0.0,
+          "Aura": 0.0,
+          "Torch": 0.0,
+          "Tint": "Natural",
+          "Contrast": 0.0,
+          "Grain": 0.0,
+          "Flicker": 0.0,
+          "Vignette": 0.0,
+          "Caption Show": 0.0,
+          "Freeze Hold": 0.45,
+          "Freeze Fade": 0.2,
+          "Freeze Flash": 0.8,
+          "Freeze Push": 0.4
+        }
+      }
+    ]
+  }
+}

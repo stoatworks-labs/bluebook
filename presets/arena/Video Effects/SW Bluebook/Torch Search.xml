@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Preset name="Torch Search" uniqueId="BK01" className="SW Bluebook">
+  <versionInfo name="Resolume Arena" majorVersion="7" minorVersion="29" microVersion="0" revision="33052"/>
+  <RenderPass name="SW Bluebook" type="DryWetEffect" uniqueTypeId="BK01" uniqueId="9499186248922" baseType="DryWetEffect">
+    <Params name="Params">
+    </Params>
+    <RenderPass name="SW Bluebook" type="FFGLEffect" uniqueTypeId="BK01" uniqueId="3042231383320" baseType="Effect" dwType="Effect">
+      <Params name="Params">
+        <ParamRange name="Stutter" T="DOUBLE" default="1" value="1">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="Step On" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamRange name="Step Rate" T="DOUBLE" default="0.61138516664505" value="0.61138516664505">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Dissolve" T="DOUBLE" default="0.3499999940395355" value="0.3499999940395355">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Weave" T="DOUBLE" default="0.30000001192092896" value="0.30000001192092896">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Trail" T="DOUBLE" default="0" value="0">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Enlarge" T="DOUBLE" default="0" value="0">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="Enlarge Run" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamRange name="Magnify" T="DOUBLE" default="0.6037593483924866" value="0.6037593483924866">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Generations" T="DOUBLE" default="4" value="4">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Stretch" T="DOUBLE" default="0" value="0">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Stretch Width" T="DOUBLE" default="0.44999998807907104" value="0.44999998807907104">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Writhe" T="DOUBLE" default="0.30000001192092896" value="0.30000001192092896">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Aura" T="DOUBLE" default="0" value="0">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Aura Size" T="DOUBLE" default="0.5747717022895813" value="0.5747717022895813">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="Aura Key" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamRange name="Aura Threshold" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="Aura Colour" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamRange name="Corona" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Silhouette" T="DOUBLE" default="0" value="0">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Torch" T="DOUBLE" default="0" value="0.85">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Torch Size" T="DOUBLE" default="0.569058895111084" value="0.569">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Torch Sweep" T="DOUBLE" default="0.5" value="0.4">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Torch Angle" T="DOUBLE" default="0" value="0.08">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="Tint" T="FLOAT" default="0" value="2" storeChoices="0"/>
+        <ParamRange name="Tint Amount" T="DOUBLE" default="0.8500000238418579" value="0.85">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Contrast" T="DOUBLE" default="0.5" value="0.6">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Grain" T="DOUBLE" default="0.3499999940395355" value="0.45">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Grain Size" T="DOUBLE" default="0.3499999940395355" value="0.3499999940395355">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Flicker" T="DOUBLE" default="0.30000001192092896" value="0.4">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Vignette" T="DOUBLE" default="0.5" value="0.7">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Caption Show" T="DOUBLE" default="0" value="0">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="Caption Style" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamRange name="Caption Size" T="DOUBLE" default="0.4771212637424469" value="0.4771212637424469">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Caption Spacing" T="DOUBLE" default="0.4000000059604645" value="0.4000000059604645">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Caption Glow" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Freeze Hold" T="DOUBLE" default="0.44999998807907104" value="0.44999998807907104">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Freeze Fade" T="DOUBLE" default="0.20000000298023224" value="0.20000000298023224">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Freeze Flash" T="DOUBLE" default="0.6000000238418579" value="0.6000000238418579">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Freeze Push" T="DOUBLE" default="0.30000001192092896" value="0.30000001192092896">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+      </Params>
+      <FFGLPlugin name="FFGLPlugin" uniqueId="BK01"/>
+    </RenderPass>
+  </RenderPass>
+</Preset>

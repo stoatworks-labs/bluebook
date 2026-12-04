@@ -1018,6 +1018,24 @@ int runAlpha( const Raster& r, const Perturb& perturb )
 	Check( at( out, r.width, edge, r.height / 2 )[ 3 ] > 0.1 && at( out, r.width, 2, r.height / 2 )[ 3 ] < 0.01,
 	       fmt( "the aura's light is opaque where it falls on clear: alpha %.3f just off the edge, %.4f far off", at( out, r.width, edge, r.height / 2 )[ 3 ],
 	            at( out, r.width, 2, r.height / 2 )[ 3 ] ) );
+	//A dark subject keyed out of its background (Aura Key Dark on a clip
+	//whose background is transparent): the glow falls round it onto the clear
+	//part as the Bright key's does. Clear is nobody's subject -- the mask
+	//says so (it is weighted by alpha) -- but the composite once read a clear
+	//pixel's colour as black, so with the Dark key the clear part counted as
+	//subject and the glow was cut away from all of it.
+	Floats darkHalf = flatCard( r.width, r.height, 0.05f, 0.05f, 0.05f );
+	for( int y = 0; y < r.height; ++y )
+		for( int x = 0; x < r.width / 2; ++x )
+			for( int c = 0; c < 4; ++c )
+				darkHalf[ ( static_cast< size_t >( y ) * r.width + x ) * 4 + c ] = 0.0f;
+	auto dark = makeRig( r, { "Aura=0.6", "Aura Key=Dark", "Corona=0" }, darkHalf, perturb.hooks );
+	if( !dark || !dark->Render( 3 ) )
+		return 1;
+	out = dark->Output();
+	Check( at( out, r.width, edge, r.height / 2 )[ 3 ] > 0.1 && at( out, r.width, 2, r.height / 2 )[ 3 ] < 0.01,
+	       fmt( "Aura Key Dark round a keyed dark subject: its light falls on clear too, alpha %.3f just off the edge, %.4f far off",
+	            at( out, r.width, edge, r.height / 2 )[ 3 ], at( out, r.width, 2, r.height / 2 )[ 3 ] ) );
 	return g_failures - before;
 }
 
@@ -1064,8 +1082,335 @@ int runState( const Raster& r, const Perturb& )
 }
 
 //===========================================================================
+// --glstate: everything of the host's that InitGL, ProcessOpenGL and DeInitGL
+// touch comes back as it was, and none of it reaches the passes.
+//
+// --state above checks what the plugin leaves against GL's defaults; a host
+// keeps its OWN state across a plugin call -- a program, a vertex array and
+// array buffer, textures on its units, a read framebuffer, pack and unpack
+// alignments -- and draws the rest of the composition with what it finds. So
+// every one of those is set to something that is not the default, with
+// blending, a depth test, a scissor and culling on as well, before each of
+// InitGL (the atlas upload, the shaders, the quad), every ProcessOpenGL (every
+// pass on, the first frame allocating) and DeInitGL, and read back after.
+// The picture must be the one drawn from a clean state, byte for byte.
+//===========================================================================
+struct GlProbe
+{
+	GLuint textures[ 6 ] = {};
+	GLuint program = 0, vao = 0, arrayBuffer = 0, unpackBuffer = 0;
+	GLuint readTexture = 0, readFBO = 0;
+	GLuint drawFBO = 0;
+	int width = 0, height = 0;
+
+	void make()
+	{
+		const float texel[ 4 ] = { 0.1f, 0.2f, 0.3f, 0.4f };
+		for( GLuint& t : textures )
+			t = makeTexture( 1, 1, texel );
+		const char* vertex   = "#version 410 core\nlayout( location = 0 ) in vec4 p;\nvoid main() { gl_Position = p; }\n";
+		const char* fragment = "#version 410 core\nout vec4 c;\nvoid main() { c = vec4( 1.0 ); }\n";
+		const GLuint vs      = glCreateShader( GL_VERTEX_SHADER );
+		const GLuint fs      = glCreateShader( GL_FRAGMENT_SHADER );
+		glShaderSource( vs, 1, &vertex, nullptr );
+		glShaderSource( fs, 1, &fragment, nullptr );
+		glCompileShader( vs );
+		glCompileShader( fs );
+		program = glCreateProgram();
+		glAttachShader( program, vs );
+		glAttachShader( program, fs );
+		glLinkProgram( program );
+		glDeleteShader( vs );
+		glDeleteShader( fs );
+		glGenVertexArrays( 1, &vao );
+		GLuint buffers[ 2 ] = {};
+		glGenBuffers( 2, buffers );
+		arrayBuffer  = buffers[ 0 ];
+		unpackBuffer = buffers[ 1 ];
+		for( GLuint b : buffers )
+		{
+			glBindBuffer( GL_COPY_WRITE_BUFFER, b );
+			glBufferData( GL_COPY_WRITE_BUFFER, 64, nullptr, GL_STATIC_DRAW );
+		}
+		glBindBuffer( GL_COPY_WRITE_BUFFER, 0 );
+		readTexture = makeTexture( 1, 1, texel );
+		glGenFramebuffers( 1, &readFBO );
+		glBindFramebuffer( GL_FRAMEBUFFER, readFBO );
+		glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, readTexture, 0 );
+		glBindFramebuffer( GL_FRAMEBUFFER, 0 );
+	}
+
+	void drop()
+	{
+		clean();
+		glDeleteTextures( 6, textures );
+		glDeleteProgram( program );
+		glDeleteVertexArrays( 1, &vao );
+		const GLuint buffers[ 2 ] = { arrayBuffer, unpackBuffer };
+		glDeleteBuffers( 2, buffers );
+		glDeleteFramebuffers( 1, &readFBO );
+		glDeleteTextures( 1, &readTexture );
+	}
+
+	/// What a host might have left: none of it the default.
+	void dirty() const
+	{
+		glBindFramebuffer( GL_DRAW_FRAMEBUFFER, drawFBO );
+		glBindFramebuffer( GL_READ_FRAMEBUFFER, readFBO );
+		glViewport( 0, 0, width, height );
+		glClearColor( 0.25f, 0.5f, 0.75f, 1.0f );
+		for( int u = 0; u < 6; ++u )
+		{
+			glActiveTexture( static_cast< GLenum >( GL_TEXTURE0 + u ) );
+			glBindTexture( GL_TEXTURE_2D, textures[ u ] );
+		}
+		glActiveTexture( GL_TEXTURE3 );
+		glUseProgram( program );
+		glBindVertexArray( vao );
+		glBindBuffer( GL_ARRAY_BUFFER, arrayBuffer );
+		glBindBuffer( GL_PIXEL_UNPACK_BUFFER, unpackBuffer );
+		glPixelStorei( GL_PACK_ALIGNMENT, 2 );
+		glPixelStorei( GL_UNPACK_ALIGNMENT, 8 );
+		glPixelStorei( GL_UNPACK_ROW_LENGTH, 3 );
+		glEnable( GL_BLEND );
+		glBlendFunc( GL_ONE, GL_ONE );
+		glEnable( GL_DEPTH_TEST );
+		glEnable( GL_SCISSOR_TEST );
+		glScissor( 0, 0, width / 2, height / 2 );
+		glEnable( GL_CULL_FACE );
+		glCullFace( GL_FRONT_AND_BACK );
+	}
+
+	/// Each item that did not come back as dirty() left it.
+	std::vector< std::string > changed() const
+	{
+		std::vector< std::string > out;
+		auto integer = [ & ]( const char* name, GLenum what, GLint want ) {
+			GLint v = 0;
+			glGetIntegerv( what, &v );
+			if( v != want )
+				out.push_back( std::string( name ) + " " + std::to_string( want ) + " -> " + std::to_string( v ) );
+		};
+		auto enabled = [ & ]( const char* name, GLenum cap ) {
+			if( glIsEnabled( cap ) != GL_TRUE )
+				out.push_back( std::string( name ) + " on -> off" );
+		};
+		GLint viewport[ 4 ] = {};
+		glGetIntegerv( GL_VIEWPORT, viewport );
+		if( viewport[ 0 ] != 0 || viewport[ 1 ] != 0 || viewport[ 2 ] != width || viewport[ 3 ] != height )
+			out.push_back( "viewport" );
+		GLfloat clear[ 4 ] = {};
+		glGetFloatv( GL_COLOR_CLEAR_VALUE, clear );
+		if( clear[ 0 ] != 0.25f || clear[ 1 ] != 0.5f || clear[ 2 ] != 0.75f || clear[ 3 ] != 1.0f )
+			out.push_back( "clear colour" );
+		integer( "active texture", GL_ACTIVE_TEXTURE, GL_TEXTURE3 );
+		for( int u = 0; u < 6; ++u )
+		{
+			glActiveTexture( static_cast< GLenum >( GL_TEXTURE0 + u ) );
+			const std::string name = "texture on unit " + std::to_string( u );
+			integer( name.c_str(), GL_TEXTURE_BINDING_2D, static_cast< GLint >( textures[ u ] ) );
+		}
+		glActiveTexture( GL_TEXTURE3 );
+		integer( "program", GL_CURRENT_PROGRAM, static_cast< GLint >( program ) );
+		integer( "vertex array", GL_VERTEX_ARRAY_BINDING, static_cast< GLint >( vao ) );
+		integer( "array buffer", GL_ARRAY_BUFFER_BINDING, static_cast< GLint >( arrayBuffer ) );
+		integer( "unpack buffer", GL_PIXEL_UNPACK_BUFFER_BINDING, static_cast< GLint >( unpackBuffer ) );
+		integer( "pack alignment", GL_PACK_ALIGNMENT, 2 );
+		integer( "unpack alignment", GL_UNPACK_ALIGNMENT, 8 );
+		integer( "unpack row length", GL_UNPACK_ROW_LENGTH, 3 );
+		integer( "draw framebuffer", GL_DRAW_FRAMEBUFFER_BINDING, static_cast< GLint >( drawFBO ) );
+		integer( "read framebuffer", GL_READ_FRAMEBUFFER_BINDING, static_cast< GLint >( readFBO ) );
+		enabled( "blend", GL_BLEND );
+		integer( "blend src", GL_BLEND_SRC_RGB, GL_ONE );
+		integer( "blend dst", GL_BLEND_DST_RGB, GL_ONE );
+		enabled( "depth test", GL_DEPTH_TEST );
+		enabled( "scissor test", GL_SCISSOR_TEST );
+		GLint scissor[ 4 ] = {};
+		glGetIntegerv( GL_SCISSOR_BOX, scissor );
+		if( scissor[ 0 ] != 0 || scissor[ 1 ] != 0 || scissor[ 2 ] != width / 2 || scissor[ 3 ] != height / 2 )
+			out.push_back( "scissor box" );
+		enabled( "cull face", GL_CULL_FACE );
+		integer( "cull mode", GL_CULL_FACE_MODE, GL_FRONT_AND_BACK );
+		const GLenum error = glGetError();
+		if( error != GL_NO_ERROR )
+			out.push_back( fmt( "a GL error 0x%04x", error ) );
+		return out;
+	}
+
+	/// Back to GL's defaults, so the harness's own uploads and reads work.
+	static void clean()
+	{
+		for( int u = 5; u >= 0; --u )
+		{
+			glActiveTexture( static_cast< GLenum >( GL_TEXTURE0 + u ) );
+			glBindTexture( GL_TEXTURE_2D, 0 );
+		}
+		glUseProgram( 0 );
+		glBindVertexArray( 0 );
+		glBindBuffer( GL_ARRAY_BUFFER, 0 );
+		glBindBuffer( GL_PIXEL_UNPACK_BUFFER, 0 );
+		glPixelStorei( GL_PACK_ALIGNMENT, 4 );
+		glPixelStorei( GL_UNPACK_ALIGNMENT, 4 );
+		glPixelStorei( GL_UNPACK_ROW_LENGTH, 0 );
+		glDisable( GL_BLEND );
+		glBlendFunc( GL_ONE, GL_ZERO );
+		glDisable( GL_DEPTH_TEST );
+		glDisable( GL_SCISSOR_TEST );
+		glDisable( GL_CULL_FACE );
+		glCullFace( GL_BACK );
+		glClearColor( 0.0f, 0.0f, 0.0f, 0.0f );
+		glBindFramebuffer( GL_FRAMEBUFFER, 0 );
+	}
+};
+
+std::string joined( const std::vector< std::string >& items )
+{
+	std::string out;
+	for( const std::string& s : items )
+		out += ( out.empty() ? "" : ", " ) + s;
+	return out.empty() ? "nothing" : out;
+}
+
+int runGlState( const Raster& r, const Perturb& )
+{
+	const int before = g_failures;
+	glGetError();
+	const std::vector< std::string > settings = { "Aura=0.5", "Caption Show=1", "Torch=0.5", "Trail=0.5", "Enlarge=0.5", "Stretch=0.4" };
+	const Floats card                         = buildCard( r.width, r.height, 0.0 );
+
+	//The picture from a clean state, every frame of it.
+	std::vector< Floats > clean;
+	{
+		auto rig = makeRig( r, settings, card, 0 );
+		if( !rig )
+			return 1;
+		for( int f = 0; f < 4; ++f )
+		{
+			if( !rig->Render( 1 ) )
+				return 1;
+			clean.push_back( rig->Output() );
+		}
+	}
+
+	GlProbe probe;
+	probe.width  = r.width;
+	probe.height = r.height;
+	probe.make();
+
+	//InitGL with all of it dirty: the shaders, the quad and the atlas upload.
+	auto rig = std::make_unique< Rig >();
+	FFGLViewportStruct viewport = {};
+	viewport.width              = static_cast< FFUInt32 >( r.width );
+	viewport.height             = static_cast< FFUInt32 >( r.height );
+	probe.dirty();
+	const bool initialised          = rig->plugin.InitGL( &viewport ) == FF_SUCCESS;
+	const std::vector< std::string > afterInit = probe.changed();
+	GlProbe::clean();
+	Check( initialised && afterInit.empty(), "InitGL leaves the host's state as it found it (changed: " + joined( afterInit ) + ")" );
+	if( !initialised )
+	{
+		probe.drop();
+		return g_failures - before;
+	}
+	rig->plugin.SetClockScaleForTest( 1.0 );
+	if( !rig->attach( r.width, r.height, &card ) )
+	{
+		probe.drop();
+		return 1;
+	}
+	for( const std::string& s : settings )
+	{
+		std::string error;
+		applySetting( rig->plugin, s, error );
+	}
+	probe.drawFBO = rig->outputFBO;
+
+	//Every frame drawn into a dirty state; the first allocates every buffer.
+	std::vector< std::string > afterDraw;
+	double worst = 0.0;
+	for( int f = 0; f < 4; ++f )
+	{
+		rig->plugin.SetTime( rig->Seconds( rig->frame++ ) );
+		GlProbe::clean();
+		glBindFramebuffer( GL_FRAMEBUFFER, rig->outputFBO );
+		glViewport( 0, 0, r.width, r.height );
+		glClear( GL_COLOR_BUFFER_BIT );
+		probe.dirty();
+		rig->plugin.ProcessOpenGL( &rig->process );
+		for( const std::string& c : probe.changed() )
+			if( std::find( afterDraw.begin(), afterDraw.end(), c ) == afterDraw.end() )
+				afterDraw.push_back( c );
+		GlProbe::clean();
+		const Floats out = rig->Output();
+		for( size_t i = 0; i < out.size(); ++i )
+			worst = std::max( worst, static_cast< double >( std::fabs( out[ i ] - clean[ static_cast< size_t >( f ) ][ i ] ) ) );
+	}
+	Check( afterDraw.empty(), "ProcessOpenGL leaves the host's state as it found it, every frame (changed: " + joined( afterDraw ) + ")" );
+	//Apple's software renderer is not deterministic below an 8-bit step from
+	//one context history to another (the same first frame differs in its last
+	//bits with the aura on and off), so it gets one step; a GPU, none.
+	const double allowed = g_software ? 1.0 / 255.0 : 0.0;
+	Check( worst <= allowed, fmt( "and what the host left on reaches none of the passes: the picture is the clean state's (worst %.2g, allowed %.2g)", worst, allowed ) );
+
+	probe.dirty();
+	rig->plugin.DeInitGL();
+	const std::vector< std::string > afterDeInit = probe.changed();
+	GlProbe::clean();
+	Check( afterDeInit.empty(), "DeInitGL leaves the host's state as it found it (changed: " + joined( afterDeInit ) + ")" );
+	rig->release();
+	rig.reset();
+	probe.drop();
+	return g_failures - before;
+}
+
+//===========================================================================
 // No GL: the names, the mappings and the caption's layout.
 //===========================================================================
+//---------------------------------------------------------------------------
+// --diag: a constructor takes microseconds and touches no disk; the log
+// folder is made when InitGL first logs, by mkdir(2), whatever is in its
+// path. Arena 7.29 deinitialises one instance on another thread while it
+// constructs the next, and a slow constructor loses the race. Must run
+// before anything in the process has called InitGL: diag::init() is once
+// per process, so it runs first in --offline and --all.
+//---------------------------------------------------------------------------
+int runDiag()
+{
+	const int before = g_failures;
+	const char* tmp  = std::getenv( "TMPDIR" );
+	const std::string root = std::string( tmp && *tmp ? tmp : "/tmp" ) + "/bbtest-diag-" + std::to_string( getpid() );
+	//A quote, a space and a dollar in the path, and two folders that do not
+	//exist yet: `mkdir -p '...'` through a shell made none of them.
+	const std::string folder = root + "/it's a $HOME/logs";
+	setenv( "BLUEBOOK_LOG_DIR", folder.c_str(), 1 );
+	auto exists = []( const std::string& path ) {
+		struct stat s;
+		return stat( path.c_str(), &s ) == 0;
+	};
+
+	const auto start = std::chrono::steady_clock::now();
+	auto plugin      = std::make_unique< BluebookPlugin >();
+	const double us  = std::chrono::duration< double, std::micro >( std::chrono::steady_clock::now() - start ).count();
+	Check( us < 2000.0, fmt( "the first constructor takes %.0f us (a host's instantiate must not wait on it)", us ) );
+	Check( !exists( root ) && diag::logPath().empty(), "and touches no disk: no log folder, no log path" );
+	plugin.reset();
+
+	//What InitGL does first.
+	diag::init();
+	const std::string path = diag::logPath();
+	std::ifstream log( path );
+	std::string line;
+	std::getline( log, line );
+	Check( path.rfind( folder + "/", 0 ) == 0 && line.find( "plugin loaded" ) != std::string::npos,
+	       "InitGL's first line makes the log folder, a quote, a space and a $ in its path included (" + path + ")" );
+	std::remove( path.c_str() );
+	rmdir( folder.c_str() );
+	rmdir( ( root + "/it's a $HOME" ).c_str() );
+	rmdir( root.c_str() );
+	unsetenv( "BLUEBOOK_LOG_DIR" );
+	return g_failures - before;
+}
+
 int runNames()
 {
 	const int before = g_failures;
@@ -1246,6 +1591,7 @@ const std::vector< CheckEntry >& glChecks()
 		{ "--resize", runResize, Perturb {}, nullptr },
 		{ "--transparency", runAlpha, Perturb {}, nullptr },
 		{ "--state", runState, Perturb {}, nullptr },
+		{ "--glstate", runGlState, Perturb {}, nullptr },
 	};
 	return table;
 }
@@ -1299,12 +1645,15 @@ int runChecks( const std::vector< std::string >& flags, const Request& request )
 		if( flag == "--offline" )
 		{
 			std::printf( "--offline\n" );
+			runDiag();
 			runNames();
 			runMappings();
 			runLayout();
 		}
 		else if( flag == "--names" )
 			runNames();
+		else if( flag == "--diag" )
+			runDiag();
 		else if( flag == "--mappings" )
 			runMappings();
 		else if( flag == "--layout" )
@@ -1316,6 +1665,7 @@ int runChecks( const std::vector< std::string >& flags, const Request& request )
 		else if( flag == "--all" )
 		{
 			std::printf( "--offline\n" );
+			runDiag();
 			runNames();
 			runMappings();
 			runLayout();
