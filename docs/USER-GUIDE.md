@@ -25,7 +25,7 @@ four, 4.76×) with Enlarge X 0.6 and Enlarge Y 0.72, on the hand. Top right, Str
 Stretch Width 0.2 and Stretch Y 0.61. Bottom left, Aura 0.6 and Corona 0.8. Bottom right, Torch 1,
 Torch Sweep 0, Torch X 0.55 and Torch Y 0.6, with Caption Show 1 and Caption Y 0.15.*
 
-> **Before you rely on this:** it's at **v0.1.0**, the first release, and very early days. Its
+> **Before you rely on this:** this is **v0.1.1**, and it's very early days. Its
 > behaviour is measured rather than asserted, by a harness (`bbtest`) that drives the plugin's own
 > class in a headless GL context on one Apple Silicon Mac, at 640×360 and 320×180 and again on
 > Apple's software renderer. At 7 prints a second, every one of 59 frames shows the print and the
@@ -42,7 +42,10 @@ Torch Sweep 0, Torch X 0.55 and Torch Y 0.6, with Caption Show 1 and Caption Y 0
 > as declared, Mix 0 is the effect bypassed to the bit, the same 38 controls change the picture,
 > Step On prints at Arena's tempo on Beat, 1/2 Beat and Bar (60 to 120 BPM), a Freeze press holds
 > the grey frame for its 1.31 s and lets go, and a Caption survives a save and a reopen.
-> On **Windows** it has been in Resolume: a CI build of the plugin, on `win-lab`, a Windows VM of
+> v0.1.1 has been loaded in **Resolume Arena 7.29** on the Mac: through Arena's REST API its seven
+> presets are listed, each recalls exactly, and each was drawn there as a still on a test picture,
+> never watched moving. v0.1.1's fixes are proven by the harness, not in Resolume.
+> On **Windows**, v0.1.0 has been in Resolume: a CI build of the plugin, on `win-lab`, a Windows VM of
 > mine, in Resolume Arena 7.27.1 on software rendering (Mesa llvmpipe, no GPU). It loads,
 > registers as `SW Bluebook` (`BK01`, an effect), every control is as declared (name, order, type,
 > range and default), it renders, Arena's log stayed clean and Arena survived the run.
@@ -52,7 +55,8 @@ Torch Sweep 0, Torch X 0.55 and Torch Y 0.6, with Caption Show 1 and Caption Y 0
 > sizes grain that's new every frame. **8** can't act on a still at all and were left out: Step
 > On, Step Rate and Dissolve (a still prints as the same still), Trail (a still smeared into
 > itself is the same still), and Freeze Hold, Freeze Fade, Freeze Flash and Freeze Push (they
-> only act during a timed freeze). Nobody has played it in a show, looked at how Arena's inspector
+> only act during a timed freeze). v0.1.1 on Windows: WINDOWS_PENDING.
+> Nobody has played it in a show, looked at how Arena's inspector
 > lays it out, tried it in Avenue or as a clip effect, or timed it inside Resolume.
 > Try it on a spare layer before you put it in a show.
 >
@@ -268,7 +272,9 @@ to the harness with `--in`.*
   or three times that past the subject's edge.
 - **Aura Key:** what counts as the subject. *Bright* (the default): anything brighter than Aura
   Threshold. *Dark*: anything darker, for a hand against a light box. *Alpha*: the clip's own
-  alpha above Aura Threshold, for a clip that's already keyed.
+  alpha above Aura Threshold, for a clip that's already keyed. On a clip with transparency, the
+  glow falls round the subject onto the clear part too, on every key (from v0.1.1; before, a dark
+  subject on a transparent background got no glow on the transparent side on *Dark*).
 - **Aura Threshold:** 0 to 1 (default 0.5). The brightness (or alpha) where the subject starts,
   with a soft edge 0.05 either side of it.
 - **Aura Colour:** *Blue* (the default), *White*, *Green*, *Red* or *Violet*.
@@ -415,10 +421,60 @@ opaque where they fall.
 
 ---
 
+## Presets in Resolume's preset menu
+
+From v0.1.1, Resolume's own preset menu, the dropdown at the top of the effect's panel, has seven
+presets for SW Bluebook. Bluebook has no Preset control of its own, so all seven are Arena-only.
+Each sets every control it doesn't leave alone (see below); anything it doesn't name goes back to
+its default.
+
+- **Case File**: the defaults' print and teal grade, with a blue **Aura** of 0.55 round whatever's
+  brighter than half grey, **Corona** 0.7, and the caption on (**Caption Show** 1) as a Title with
+  its glow at 0.5. The sequence's look, with your text across the middle.
+- **Photo Enlargement**: **Enlarge Run** *Cycle*, two prints a second (**Step Rate** 0.204) with a
+  short dissolve, four **Generations** in to 12× (**Magnify** 0.75), **Tint** *Silver* at 0.9,
+  **Contrast** 0.6 and **Grain** 0.6, and the caption on as a *Legend*, its catalogue number moving
+  on with every print. The zoom into the photograph, filed as evidence.
+- **Silent Scream**: **Stretch** 0.6 (3.4×), the default **Stretch Width** (15%), **Writhe** 0.7,
+  twelve prints a second (**Step Rate** 0.731) with **Dissolve** 0.2, **Trail** 0.4 (a half-life of
+  0.24 s), **Contrast** 0.6, **Grain** 0.4, **Flicker** 0.5 and **Vignette** 0.6. The face pulled
+  long, streaking as it writhes.
+- **Torch Search**: **Torch** 0.85 at the default size (22%), **Torch Sweep** 0.4 (a pass every 4.6
+  s) climbing at 29° (**Torch Angle** 0.08), **Tint** *Blue*, **Contrast** 0.6, **Grain** 0.45,
+  **Flicker** 0.4 and **Vignette** 0.7. A dark room and a beam crossing it.
+- **Glowing Hand**: **Aura** 0.8 in *Blue*, **Aura Size** 0.65 (3.3%), **Aura Threshold** 0.6,
+  **Corona** 0.9 and **Trail** 0.3 (0.135 s), on the defaults' print and grade. Raise Aura
+  Threshold until only the hand is left in the glow.
+- **Silhouette**: the same key and size with **Aura** 0.7 in *White*, **Corona** 0.6 and
+  **Silhouette** 1: the subject black inside its own glow.
+- **Freeze-Frame Hit**: clears the look so the clip comes through clean (**Stutter**, **Weave**,
+  **Trail**, **Enlarge**, **Stretch**, **Aura** and **Torch** at 0, **Tint** *Natural*, every other
+  Film control at 0, **Caption Show** 0) and sets the freeze up a little harder than the defaults:
+  **Freeze Flash** 0.8 and **Freeze Push** 0.4 (8%), with the default 1.31 s hold and 0.3 s fade.
+  Choosing it doesn't freeze anything: press **Freeze** to fire it.
+
+Case File and Photo Enlargement switch Caption Show on, so they show whatever you've typed into
+**Caption**. `presets/arena.json` in the source has the exact names and values.
+
+There's nothing to install. The first time Arena or Avenue loads Bluebook, it writes the presets
+into `Documents/Resolume Arena/Presets/Video Effects/SW Bluebook/` (Avenue's own folders in
+Avenue), before Resolume reads that folder. Loaded anywhere but Resolume, it writes nothing.
+
+No preset touches **Caption** (your text), the framing (**Enlarge X** and **Y**, **Stretch X** and
+**Y**, **Torch X** and **Y**, **Caption Y**), the **Freeze** button, **Mix** or Arena's own
+**Opacity**, so a preset changes the look and leaves where things are, and your words, as they
+were.
+
+Bluebook only replaces a preset it wrote itself and you haven't changed. Edit one and your edit
+stays; delete one and it stays gone. Delete the `SW Bluebook` folder to get them all back, or set
+the environment variable `STOATWORKS_ARENA_PRESETS=off` to stop it writing anything.
+
+---
+
 ## Recipes
 
-There's no preset list in the plugin (Resolume saves parameter presets itself). These are
-starting points.
+Resolume's preset menu has the seven presets above; these are more starting points, set by
+hand.
 
 **Every shot.** The defaults. For the streaky version, **Trail** at 0.3 (a half-life of 0.135 s).
 
@@ -506,12 +562,12 @@ Measured by the offline harness on an Apple Silicon Mac (an M4 Max, macOS 26.4.1
 and after, averaged over 60 frames after 10 to warm up. The settings are the defaults (Print and
 Film on) plus Aura 0.6, Enlarge 0.5, Stretch 0.4, Torch 0.6, Caption Show 1 and Trail 0.3, which is
 everything but a freeze, on the harness's still card. The first row is the run at the end of
-`tools/verify.sh` for this release; the second is the spread over five runs on the day of
-the release, on a GPU shared with other work, so the small numbers wobble.
+`tools/verify.sh` for v0.1.1; the second is the spread over five runs on the day of v0.1.0's
+release, on a GPU shared with other work, so the small numbers wobble.
 
 | | 720p | 1080p | 4K |
 | --- | --- | --- | --- |
-| everything on, the verify run | 0.32 ms | 0.55 ms | 2.04 ms |
+| everything on, the v0.1.1 verify run | 0.35 ms | 0.58 ms | 2.11 ms |
 | everything on, five runs | 0.30 to 0.54 ms | 0.55 to 0.64 ms | 2.04 to 2.52 ms |
 
 At 4K that's about an eighth of a 60 fps frame. Lighter settings weren't timed separately. These
@@ -535,7 +591,13 @@ Windows  %LOCALAPPDATA%\bluebook\logs\bluebook.YYYY-MM-DD.log
 ```
 
 It records the build, the GL vendor, renderer and version at load, which shader failed if one
-did, and at the 60th frame what unit the host's clock arrives in.
+did, and at the 60th frame what unit the host's clock arrives in. Inside Resolume it also notes
+how many presets it wrote. From v0.1.1 the folder is made without running a shell, so the log
+works when your home folder's path contains a quote.
+
+Before v0.1.1, a host that left certain drawing settings in place could also make the effect
+draw nothing, or scramble the caption. v0.1.1 sets what it needs and puts the host's settings
+back exactly as it found them, so if you see this on v0.1.0, update.
 
 **It isn't in the effects browser.** Check the folder under *Installing*, including the one you gave
 the Windows installer, and that Resolume was restarted.
@@ -596,13 +658,14 @@ transparency, and the aura's light and the caption make a clear area opaque wher
 - **Memory at 4K:** about 556 MB of GPU memory, by the buffer sizes.
 - **Intel Macs:** the universal download has an Intel half, built and signed, which has never run
   on an Intel Mac.
-- **No presets** (Resolume saves parameter presets itself), and no OpenFX version.
+- **The presets live in Resolume's menu only**, seven of them, and there's no Preset control in
+  the plugin; no OpenFX version.
 
 ---
 
 ## About
 
-The last group, **About**, has the plugin's name, version, licence and maker (`Bluebook v0.1.0 -
+The last group, **About**, has the plugin's name, version, licence and maker (`Bluebook v0.1.1 -
 MIT - Stoatworks Labs, stoatworks-labs.com`), and buttons that open this user guide, the project
 page, the source on GitHub and the support page in your browser.
 

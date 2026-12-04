@@ -26,17 +26,34 @@ the shaders, the grain layers or the aura's streamers.
 
 ## Verify
 - Everything: `tools/verify.sh` (fresh universal build, every check at 640x360
-  and 320x180, again on Apple's software renderer, the negative controls, 17
-  mutants, the sweep, lipo, plist, ad-hoc signature, `oxbow` if `OXBOW=` points
-  at one, the bench)
-- **No GL**: `--offline` (= `--names`, `--mappings` incl. the README's range
-  ends, `--layout`).
+  and 320x180, the "Repeat draws" step (GPU only), again on Apple's software
+  renderer, the negative controls, 17 mutants, the sweep, lipo, plist, ad-hoc
+  signature, `oxbow` if `OXBOW=` points at one, the "Arena presets" step, the
+  bench)
+- **No GL**: `--offline` (= `--diag` first, then `--names`, `--mappings` incl.
+  the README's range ends, `--layout`). `--diag` (3 checks): the first
+  constructor's time (under 2 ms; 19 us measured) and no disk touched, then
+  InitGL's first log line makes the log folder through a path with a quote, a
+  space and a `$`. It must run before anything in the process calls InitGL
+  (`diag::init` is once per process), so it runs first in `--offline` and
+  `--all`.
 - **Print**: `--identity`, `--print` (prints and dissolves frame by frame),
   `--beat`, `--weave`, `--trail`.
 - **Picture**: `--enlarge`, `--grain`, `--stretch`, `--aura`, `--torch`,
   `--grade`, `--lettering` (the caption; `--caption` is the text option).
-- **Freeze and the host**: `--freeze`, `--resize`, `--transparency` (`--alpha`
-  is the PNG option), `--state`.
+- **Freeze and the host**: `--freeze`, `--resize`, `--transparency` (3 checks a
+  raster, 6 in verify.sh: from v0.1.1 the third is Aura Key Dark round a keyed
+  dark subject; `--alpha` is the PNG option), `--state` (left at GL's
+  defaults), `--glstate` (4 a raster, 8 in verify.sh: a dirtied host state, a
+  pixel-unpack buffer bound among it, round InitGL, ProcessOpenGL and DeInitGL
+  comes back, and the picture matches a clean state's: exact on the GPU, one
+  8-bit step allowed on the software renderer).
+- **Repeats**: `--repeat N` with any render (`--film`, `--out`, a check) draws
+  every frame N times at one host time, as Resolume does for its output,
+  preview and thumbnails. verify.sh's "Repeat draws" step films 150 frames with
+  everything that moves on, once and `--repeat 3`, and needs the same bytes; GPU
+  only, because Apple's software renderer differs below an 8-bit step with the
+  context's history.
 - All of them: `--all`. One raster only: `--size WxH`.
 - The checks can fail: `--negative` (13 wrong models), `tools/mutate.sh` (17 mutants).
 - No dead controls: `python3 tools/sweep.py` (50 swept, all live).
@@ -68,6 +85,12 @@ the shaders, the grain layers or the aura's streamers.
   name it just freed straight back.
 - All animation runs on `elapsed` (the sum of this instance's own dt), never
   the host's clock directly. The host clock's unit is voted on (rosette's).
+  A repeat at one host time must move nothing (dt clamps at 0, not a floor).
+- **`HostGLState` (`GLState.h`, the fleet's) wraps InitGL, ProcessOpenGL and
+  DeInitGL.** Anything new that binds or enables GL state goes inside one;
+  `--glstate` catches what leaks.
+- The log folder is made by mkdir(2), never a shell; `diag::init` is called from
+  InitGL (and the preset logger), never from the constructor.
 - No trig in the GLSL: the torch's path is worked out on the CPU.
 - `--list` and the offline checks are answered before a GL context is asked
   for, so CI can run them on a runner with none. Keep new GL-free checks there.
@@ -88,13 +111,45 @@ the shaders, the grain layers or the aura's streamers.
   anything is measured or cut. A press inside a timed hold freezes the clip
   itself, not `trail` (which holds the freeze then).
 
+## Arena presets
+- SW Bluebook (`presets/arena/Video Effects/SW Bluebook/`) has seven, all
+  Arena-only (there is no Preset control): Case File, Photo Enlargement, Silent
+  Scream, Torch Search, Glowing Hand, Silhouette, Freeze-Frame Hit. Ledger
+  `BK01`.
+- **`presets/arena.json` is hand-written.** Edit it, then
+  `python3 ~/Projects/infrastructure/stoatworks-backend/resolume-presets/arena_presets.py build <worktree>`
+  for `presets/arena/**.xml`, compiled in by `cmake/ArenaPresets.cmake`. Commit
+  both: the build only embeds the XML. Choices are by option NAME, looked up in
+  `presets/arena-schema.json`.
+- The "Arena presets" step in verify.sh runs the kit's `build . --check` (kit
+  path overridable with `ARENA_PRESETS_KIT`; skipped loudly without the backend
+  checkout).
+- `keep`: Enlarge X/Y, Stretch X/Y, Torch X/Y, Caption Y, Mix, Opacity. Caption
+  (text), Freeze (button) and the About block are never carried.
+- `presets/arena-schema.json` is `arena_presets.py harvest <worktree>` against a
+  running Arena; redo it when a control changes. `check` and `shots` need Arena
+  restarted on the new build.
+- `source/ArenaPresets.{h,cpp}` and `cmake/ArenaPresets.cmake` are vendored by
+  the kit's `sync.sh`; edit the master. The constructor calls `installBundled`,
+  which writes only inside Arena/Avenue, once per process, and never deletes:
+  keep preset names stable once shipped. So the constructor does touch the disk
+  inside Resolume; `--diag` checks it touches none outside.
+
 ## Not done yet
+- v0.1.1 in Arena 7.29 on macOS: loaded, every preset listed, recalled exactly
+  and drawn as a still over REST; nothing more. v0.1.1 on Windows:
+  WINDOWS_PENDING.
+- Known, not fixed: the clock-unit vote counts wall time from the last draw,
+  repeats included, so a repeat just before the next instant can skip that
+  instant's vote. It delays settling, never picks the wrong unit (AGENTS.md,
+  trap 17).
 - Never played in a show. On macOS, Arena 7.28.1 was driven over REST with the
-  release build (README, Status): controls as declared, 38 live, Step On at Arena's
+  v0.1.0 release build (README, Status): controls as declared, 38 live, Step On at Arena's
   tempo, Freeze and Bypass, Caption saved. Not seen: the inspector's layout, whether
   Step On reads the bar phase, Avenue. On Windows, plugin-bench's Arena gate ran
   a CI build in Arena 7.27.1 on win-lab (llvmpipe): loads, registers, every
   control as declared, renders, 38 controls move Arena's picture of a still, 2
   inconclusive against the grain, none dead (README, Status).
-- No preset dropdown, on purpose: Resolume saves parameter presets itself, and the
-  fleet's copy-based presets fight the host's echo. The guide's Recipes are the looks.
+- No Preset control, on purpose: the fleet's copy-based presets fight the host's
+  echo. The seven presets live in Resolume's own menu (above); the guide's Recipes
+  are more looks.
