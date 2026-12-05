@@ -138,7 +138,7 @@ the shaders, the grain layers or the aura's streamers.
 ## Not done yet
 - v0.1.1 in Arena 7.29 on macOS: loaded, every preset listed, recalled exactly
   and drawn as a still over REST; nothing more. v0.1.1 on Windows:
-  WINDOWS_PENDING.
+  Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded it with every control as declared and listed and recalled all 7 presets exactly; the gate passed 9 checks and failed none (1 skipped).
 - Known, not fixed: the clock-unit vote counts wall time from the last draw,
   repeats included, so a repeat just before the next instant can skip that
   instant's vote. It delays settling, never picks the wrong unit (AGENTS.md,

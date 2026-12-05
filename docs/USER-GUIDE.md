@@ -55,7 +55,7 @@ Torch Sweep 0, Torch X 0.55 and Torch Y 0.6, with Caption Show 1 and Caption Y 0
 > sizes grain that's new every frame. **8** can't act on a still at all and were left out: Step
 > On, Step Rate and Dissolve (a still prints as the same still), Trail (a still smeared into
 > itself is the same still), and Freeze Hold, Freeze Fade, Freeze Flash and Freeze Push (they
-> only act during a timed freeze). v0.1.1 on Windows: WINDOWS_PENDING.
+> only act during a timed freeze). v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded it with every control as declared and listed and recalled all 7 presets exactly; the gate passed 9 checks and failed none (1 skipped).
 > Nobody has played it in a show, looked at how Arena's inspector
 > lays it out, tried it in Avenue or as a clip effect, or timed it inside Resolume.
 > Try it on a spare layer before you put it in a show.

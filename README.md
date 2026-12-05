@@ -11,7 +11,7 @@
 > renders in **Resolume Arena** on a Mac and on Windows (software rendering), with every
 > control as declared; in Arena on the Mac, Step On follows Arena's tempo and Freeze holds
 > the frame, and v0.1.1's seven presets list, recall exactly and draw in Arena 7.29.
-> v0.1.1 on Windows: WINDOWS_PENDING. Nobody has played it in a show yet. The full rundown
+> v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded it with every control as declared and listed and recalled all 7 presets exactly; the gate passed 9 checks and failed none (1 skipped). Nobody has played it in a show yet. The full rundown
 > is under [Status](#status).
 
 The look of a 1990s paranormal TV title sequence, and a crime-drama freeze-frame hit, as
@@ -280,7 +280,7 @@ was stopped with a signal, so nothing was unloaded at the end.
 
 ### In Resolume Arena, on Windows
 
-v0.1.1 on Windows: WINDOWS_PENDING. What follows is v0.1.0.
+v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded it with every control as declared and listed and recalled all 7 presets exactly; the gate passed 9 checks and failed none (1 skipped). What follows is v0.1.0.
 
 The fleet's Arena gate (`arena/` in plugin-bench) ran a CI build of the Windows DLL in
 **Resolume Arena 7.27.1** on win-lab, a Windows VM with no GPU (Mesa's llvmpipe). The DLL
@@ -318,7 +318,7 @@ controls, tried it in Avenue or as a clip effect, or seen how Arena's Opacity si
 Freeze. Step On printed at Arena's tempo, but whether it reads Arena's bar phase and
 lands on the downbeat isn't known. The seven presets were listed, recalled and drawn as
 stills in Arena 7.29, never watched moving, and v0.1.1's fixes are proven by the harness
-rather than in Arena. v0.1.1 on Windows: WINDOWS_PENDING.
+rather than in Arena. v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded it with every control as declared and listed and recalled all 7 presets exactly; the gate passed 9 checks and failed none (1 skipped).
 
 The harness's test card is drawn, not filmed, so how the Aura key copes with real
 footage (where a bright sky is as "bright" as a hand) is a matter of setting Aura Key

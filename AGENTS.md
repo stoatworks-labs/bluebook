@@ -7,7 +7,7 @@ Public at github.com/stoatworks-labs/bluebook, released at **v0.1.0**. **v0.1.1*
 Arena-native presets (*Arena-native presets*, below) and the fixes under *Resolume's habits,
 found for v0.1.1* in the traps. On macOS, Arena 7.29 has loaded v0.1.1 and, through its REST
 API, listed and recalled every preset and drawn each as a still; no more than that. v0.1.1 on
-Windows: WINDOWS_PENDING.
+Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded it with every control as declared and listed and recalled all 7 presets exactly; the gate passed 9 checks and failed none (1 skipped).
 
 ## The idea
 
