@@ -36,15 +36,15 @@ own class decided, every integer equal and the worst double 2e-14 of its size ap
 
 ## Download
 
-**[v0.1.0](https://github.com/stoatworks-labs/bluebook/releases/tag/v0.1.0)** — prebuilt for macOS and Windows. Pick your platform:
+**[v0.1.1](https://github.com/stoatworks-labs/bluebook/releases/tag/v0.1.1)** — prebuilt for macOS and Windows. Pick your platform:
 
 <details>
 <summary><b>macOS</b> — Universal (Apple Silicon + Intel)</summary>
 
 | Build | Download | Size |
 | --- | --- | --- |
-| Universal (Apple Silicon + Intel) · .dmg disk image | [`bluebook-0.1.0-macos-universal.dmg`](https://github.com/stoatworks-labs/bluebook/releases/download/v0.1.0/bluebook-0.1.0-macos-universal.dmg) | 344 KB |
-| Universal (Apple Silicon + Intel) · .zip archive | [`bluebook-macos-universal.zip`](https://github.com/stoatworks-labs/bluebook/releases/latest/download/bluebook-macos-universal.zip) | 292 KB |
+| Universal (Apple Silicon + Intel) · .dmg disk image | [`bluebook-0.1.1-macos-universal.dmg`](https://github.com/stoatworks-labs/bluebook/releases/download/v0.1.1/bluebook-0.1.1-macos-universal.dmg) | 396 KB |
+| Universal (Apple Silicon + Intel) · .zip archive | [`bluebook-macos-universal.zip`](https://github.com/stoatworks-labs/bluebook/releases/latest/download/bluebook-macos-universal.zip) | 333 KB |
 
 </details>
 
@@ -53,8 +53,8 @@ own class decided, every integer equal and the worst double 2e-14 of its size ap
 
 | Build | Download | Size |
 | --- | --- | --- |
-| x64 · .exe installer | [`bluebook-0.1.0-windows-x86_64-setup.exe`](https://github.com/stoatworks-labs/bluebook/releases/download/v0.1.0/bluebook-0.1.0-windows-x86_64-setup.exe) | 268 KB |
-| x64 · .zip archive | [`bluebook-windows-x86_64.zip`](https://github.com/stoatworks-labs/bluebook/releases/latest/download/bluebook-windows-x86_64.zip) | 172 KB |
+| x64 · .exe installer | [`bluebook-0.1.1-windows-x86_64-setup.exe`](https://github.com/stoatworks-labs/bluebook/releases/download/v0.1.1/bluebook-0.1.1-windows-x86_64-setup.exe) | 315 KB |
+| x64 · .zip archive | [`bluebook-windows-x86_64.zip`](https://github.com/stoatworks-labs/bluebook/releases/latest/download/bluebook-windows-x86_64.zip) | 199 KB |
 
 </details>
 
